@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Book & Dashboard Anatomi Audit Siklus Penjualan PT MND</title>
+  <style>
+    :root {
+      --bg: #090d13;
+      --card-bg: #161b22;
+      --card-border: #30363d;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --cyan: #58a6ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --amber: #d29922;
+      --purple: #bc8cff;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1240px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header Navigasi & Engineering Spec */
+    .top-header {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .top-header .title-group h1 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+    .top-header .title-group p { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+    
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: #0d1117;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--mono);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #040d21;
+    }
+
+    /* Living Book Stage Container (3D Perspective) */
+    .book-stage {
+      perspective: 1500px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .book-container {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      background: #0f141c;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 0 100px rgba(0,0,0,0.5);
+      overflow: hidden;
+      min-height: 620px;
+      position: relative;
+    }
+
+    @media (max-width: 960px) {
+      .book-container { grid-template-columns: 1fr; }
+    }
+
+    /* Middle Crease (Tulang Buku Fisik) */
+    .book-spine {
+      position: absolute;
+      left: calc(42.55% - 6px);
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      background: linear-gradient(to right, rgba(0,0,0,0.6), rgba(255,255,255,0.05), rgba(0,0,0,0.6));
+      z-index: 10;
+      pointer-events: none;
+    }
+    @media (max-width: 960px) { .book-spine { display: none; } }
+
+    /* Left Page: Theory, Misconceptions, & Formulae */
+    .page-left {
+      padding: 28px 24px;
+      background: #121820;
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge-ch {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 8px;
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--cyan);
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    .page-left h2 { font-size: 20px; color: var(--text-main); font-weight: 700; line-height: 1.3; }
+    .theory-text { font-size: 13px; line-height: 1.6; color: #adbac7; }
+
+    /* Flap Reveal Component (Predict then Reveal) */
+    .flap-card {
+      background: #1c2128;
+      border: 1px dashed var(--amber);
+      border-radius: 6px;
+      padding: 12px;
+      position: relative;
+    }
+    .flap-header { font-size: 12px; color: var(--amber); font-weight: 700; font-family: var(--mono); display: flex; justify-content: space-between; }
+    .flap-content {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #768390;
+      filter: blur(4px);
+      transition: filter 0.3s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .flap-card:hover .flap-content, .flap-card.revealed .flap-content {
+      filter: blur(0);
+      color: var(--text-main);
+      user-select: text;
+    }
+
+    /* Formulas & Metric Highlights */
+    .formula-box {
+      background: #0d1117;
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--cyan);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Right Page: Isometric Rig & Pop-up Mechanics */
+    .page-right {
+      padding: 24px;
+      background: #0c1017;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: #141a23;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      position: relative;
+    }
+
+    svg.iso-rig {
+      width: 100%;
+      height: 250px;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6));
+    }
+
+    /* AJE Interactive Switchboard */
+    .switchboard {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .aje-row {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: #161c26;
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .aje-row:hover { border-color: var(--cyan); }
+    .aje-row.active {
+      border-left: 4px solid var(--green);
+      background: rgba(63, 185, 80, 0.08);
+    }
+    .aje-row.unposted {
+      border-left: 4px solid var(--red);
+      background: rgba(248, 81, 73, 0.08);
+    }
+
+    .aje-toggle-chk { width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; }
+    .aje-meta .name { font-size: 12px; font-weight: 600; }
+    .aje-meta .scope { font-size: 10px; color: var(--text-muted); }
+    .aje-val { font-family: var(--mono); font-size: 12px; font-weight: 700; }
+
+    /* Telemetry HUD & Audit Verdict */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hud-cell {
+      background: #161c24;
+      border: 1px solid var(--card-border);
+      padding: 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+    }
+    .hud-cell .lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .hud-cell .num { font-size: 15px; font-weight: 700; margin-top: 4px; }
+
+    .verdict-banner {
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    .verdict-banner.adverse {
+      background: rgba(248, 81, 73, 0.15);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+    .verdict-banner.clean {
+      background: rgba(63, 185, 80, 0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    /* Paging Bar */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 12px 20px;
+      border-radius: 8px;
+    }
+    .pager-btn {
+      background: #21262d;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+    .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- Top Navigation Bar -->
+  <header class="top-header">
+    <div class="title-group">
+      <h1>LIVING BOOK: AUDIT SIKLUS PENJUALAN & PENAGIHAN</h1>
+      <p>PT Multi Niaga Distribusi // Standar Akuntan Publik SA 320, 240, 705 & Arens Ch. 14</p>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="goToChapter(1)">BAB 1: KONTROL & FRAUD</button>
+      <button class="tab-btn" onclick="goToChapter(2)">BAB 2: RIG ISOMETRIK</button>
+      <button class="tab-btn" onclick="goToChapter(3)">BAB 3: EVALUASI OPINI</button>
+    </div>
+  </header>
+
+  <!-- Living Book Stage Container -->
+  <main class="book-stage">
+    <div class="book-container">
+      <div class="book-spine"></div>
+
+      <!-- LEFT PAGE: Educational Framing & Theory -->
+      <section class="page-left" id="page-left-content">
+        <!-- Konten berganti sesuai bab -->
+      </section>
+
+      <!-- RIGHT PAGE: Interactive Pop-Up Rig & Controls -->
+      <section class="page-right" id="page-right-content">
+        <!-- Konten berganti sesuai bab -->
+      </section>
+    </div>
+  </main>
+
+  <!-- Bottom Interactive Footer -->
+  <footer class="bottom-bar">
+    <button class="pager-btn" id="prev-btn" onclick="prevChapter()" disabled>&larr; BAB SEBELUMNYA</button>
+    <span style="font-family: var(--mono); font-size: 12px; color: var(--text-muted);" id="page-indicator">BAB 1 DARI 3</span>
+    <button class="pager-btn" id="next-btn" onclick="nextChapter()">BAB BERIKUTNYA &rarr;</button>
+  </footer>
+</div>
+
+<script>
+  // Domain Model Audit Siklus Penjualan PT MND (FY2023)
+  const AUDIT_STATE = {
+    initialAR: 3140000000,
+    pm: 147400000,      // Planning Materiality (1.0% Total Aset)
+    te: 103180000,      // Performance Materiality (70% PM)
+    sum: 5159000,       // Trivial Threshold (5% TE)
+    ebtUnadjusted: 2100000000,
+    currentChapter: 1,
+    ajes: {
+      1: { code: "AJE-01", name: "Pisah Batas (Cutoff)", desc: "INV-1189 dikirim 03/01/2024 (SJ-4405)", val: 280000000, posted: false },
+      2: { code: "AJE-02", name: "Fiktif / SA 240 Fraud", desc: "INV-1190 PT Global Medika tanpa PO & SJ", val: 450000000, posted: false },
+      3: { code: "AJE-03", name: "Keakuratan Harga", desc: "INV-1191 Klinik Bio Prima selisih tarif master", val: 10000000, posted: false },
+      4: { code: "AJE-04", name: "Duplikasi Faktur", desc: "INV-1192 RSUD Bhakti Dharma dicatat ganda", val: 195000000, posted: false },
+      5: { code: "AJE-05", name: "Kelengkapan Unbilled", desc: "SJ-4395 Klinik Sejahtera belum ditagihkan", val: -65000000, posted: false },
+      6: { code: "AJE-06", name: "Cadangan Kerugian", desc: "Penyesuaian 5% CKPN atas piutang neto (PSAK 71)", val: -43500000, posted: false }
+    }
+  };
+
+  function formatIDR(val) {
+    return "Rp " + Math.abs(val).toLocaleString("id-ID");
+  }
+
+  // Chapter Content Engine
+  const CHAPTERS = {
+    1: {
+      title: "Anomali Pengendalian & Risiko Fraud Akhir Tahun",
+      badge: "CHAPTER 01 // INTERNAL CONTROLS & TOC",
+      leftHTML: `
+        <span class="badge-ch">CHAPTER 01 // INTERNAL CONTROLS & TOC</span>
+        <h2>Keruntuhan Pemisahan Tugas & Celah Billing ERP</h2>
+        <p class="theory-text">
+          Dalam audit siklus penjualan (Arens Ch. 14), keandalan sistem penagihan bertumpu pada 
+          <strong>Three-Way Match</strong>: Pesanan Pembeli (PO), Dokumen Pengiriman (SJ), dan Faktur Penjualan.
+          Pada PT MND, Manajer Penjualan memiliki wewenang override kredit sepihak tanpa analisis Departemen Kredit.
+        </p>
+
+        <div class="flap-card" onclick="this.classList.toggle('revealed')">
+          <div class="flap-header">
+            <span>[ ? ] MISKONSEPSI UMUM (KLIK UNTUK MEMBUKA)</span>
+            <span>FLAP 01</span>
+          </div>
+          <div class="flap-content">
+            <strong>Miskonsepsi:</strong> Konfirmasi piutang yang tidak berbalas (non-response) boleh langsung dianggap sah jika ada salinan faktur penjualan.<br><br>
+            <strong>Fakta Audit:</strong> Tanpa bukti pengiriman independen (Surat Jalan bernomor urut tercetak), faktur dapat dibuat secara fiktif seperti temuan INV-1190 senilai Rp450 Juta.
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div style="color: var(--cyan); font-weight: bold; margin-bottom: 4px;">KERANGKA PENGUJIAN SUBSTANTIF:</div>
+          Control Risk: HIGH &rarr; Detection Risk: LOW &rarr; Luas Pengujian 100% pada Transaksi Akhir Tahun (Cutoff).
+        </div>
+      `,
+      rightHTML: `
+        <div class="stage-card">
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--cyan); margin-bottom: 8px;">
+            DIAGNOSTIK INTERLOCK GERBANG TIGA ARAH (THREE-WAY MATCH)
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="background:#0d1117; padding:10px; border-radius:4px; border-left:3px solid var(--green); font-size:12px;">
+              <strong>Gerbang 1 (Customer Order / PO):</strong> Valid untuk pelanggan rutin; Terjadi bypass limit kredit pada Apotek Sehat Prima (AJE-01).
+            </div>
+            <div style="background:#0d1117; padding:10px; border-radius:4px; border-left:3px solid var(--red); font-size:12px;">
+              <strong>Gerbang 2 (Delivery / Surat Jalan):</strong> KEGAGALAN SISTEM! Modul billing ERP mengizinkan cetak faktur manual tanpa keterkaitan nomor SJ (AJE-02 INV-1190).
+            </div>
+            <div style="background:#0d1117; padding:10px; border-radius:4px; border-left:3px solid var(--amber); font-size:12px;">
+              <strong>Gerbang 3 (Sales Invoice Generation):</strong> Kurang fungsi verifikasi nomor faktur unik, menyebabkan entri ganda INV-1192 (AJE-04).
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#161c24; border:1px solid var(--card-border); padding:14px; border-radius:8px;">
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-bottom:6px;">
+            STATUS PENILAIAN RISIKO PENGENDALIAN (SA 315 / SA 330)
+          </div>
+          <div style="color:var(--red); font-weight:bold; font-size:14px;">CONTROL RISK: TINGGI (DEFISIENSI SIGNIFIKAN)</div>
+          <p style="font-size:12px; color:#adbac7; margin-top:4px;">
+            Auditor tidak dapat mengandalkan pengendalian otomatis klien. Seluruh populasi transaksi 20–31 Desember 2023 wajib diuji substantif penuh.
+          </p>
+        </div>
+      `
+    },
+    2: {
+      title: "Rig Isometrik Mekanis & Sakelar Koreksi AJE",
+      badge: "CHAPTER 02 // SUBSTANTIVE STOT & RIG",
+      leftHTML: `
+        <span class="badge-ch">CHAPTER 02 // SUBSTANTIVE STOT & RIG</span>
+        <h2>Instrumen Uji Substantif & Penyesuaian Saldo</h2>
+        <p class="theory-text">
+          Berdasarkan <em>skill_anatomy.md</em>, proses audit dimodelkan sebagai rig uji mekanis presisi. 
+          Setiap sakelar AJE di halaman kanan mengontrol katup pembuang salah saji dari tangki piutang bruto ke bak penampung koreksi.
+        </p>
+
+        <div class="formula-box">
+          <div style="color: var(--amber); font-weight: bold; margin-bottom: 4px;">KALIBRASI MATERIALITAS (SA 320):</div>
+          • Planning Materiality (PM) = Rp 147.400.000<br>
+          • Performance Materiality (TE) = Rp 103.180.000<br>
+          • Ambang Sepele (SUM) = Rp 5.159.000
+        </div>
+
+        <div class="flap-card" onclick="this.classList.toggle('revealed')">
+          <div class="flap-header">
+            <span>[ ? ] PREDIKSI: APA DAMPAK AKRUAL UNBILLED?</span>
+            <span>FLAP 02</span>
+          </div>
+          <div class="flap-content">
+            <strong>Prediksi:</strong> Apakah AJE-05 menurunkan piutang seperti AJE lainnya?<br><br>
+            <strong>Fakta:</strong> TIDAK. AJE-05 mendebet piutang dan mengkredit penjualan sebesar Rp65.000.000 karena barang telah diserahkan (SJ-4395) namun belum dibukukan.
+          </div>
+        </div>
+      `,
+      rightHTML: `
+        <!-- Isometric SVG Visualizer Engine -->
+        <div class="stage-card">
+          <svg class="iso-rig" viewBox="0 0 540 220">
+            <!-- Baseplate -->
+            <path d="M 50 160 L 270 70 L 490 160 L 270 215 Z" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+            <!-- Upright Pillars -->
+            <line x1="160" y1="120" x2="160" y2="40" stroke="#8b949e" stroke-width="4"/>
+            <line x1="380" y1="120" x2="380" y2="40" stroke="#8b949e" stroke-width="4"/>
+            <!-- Rail & Carriage -->
+            <line x1="160" y1="50" x2="380" y2="50" stroke="#58a6ff" stroke-width="3"/>
+            <!-- Verification Reactor Chamber -->
+            <rect x="235" y="65" width="70" height="90" rx="3" fill="rgba(88, 166, 255, 0.08)" stroke="#58a6ff"/>
+            <ellipse cx="270" cy="65" rx="35" ry="8" fill="#21262d" stroke="#58a6ff"/>
+            <ellipse cx="270" cy="155" rx="35" ry="8" fill="#161b22" stroke="#58a6ff"/>
+            <!-- Clean Drain (Port A) -->
+            <path d="M 235 130 L 140 170" fill="none" stroke="#3fb950" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="140" cy="170" r="6" fill="#21262d" stroke="#3fb950" stroke-width="2"/>
+            <text x="140" y="190" font-size="8" fill="#3fb950" font-family="monospace" text-anchor="middle">SALDO SAH (PORT A)</text>
+            <!-- AJE Waste Drain (Port B) -->
+            <path d="M 305 130 L 400 170" fill="none" stroke="#f85149" stroke-width="3" stroke-linecap="round" id="svg-waste-pipe"/>
+            <circle cx="400" cy="170" r="6" fill="#21262d" stroke="#f85149" stroke-width="2"/>
+            <text x="400" y="190" font-size="8" fill="#f85149" font-family="monospace" text-anchor="middle">KOREKSI AJE (PORT B)</text>
+          </svg>
+        </div>
+
+        <!-- Switchboard Panel AJE-01 s/d AJE-05 -->
+        <div class="switchboard" id="aje-switch-list">
+          <!-- Diinjeksi otomatis via Javascript -->
+        </div>
+      `
+    },
+    3: {
+      title: "Sintesis Materialitas & Formulasi Opini Audit",
+      badge: "CHAPTER 03 // SA 450 & SA 705 OPINION",
+      leftHTML: `
+        <span class="badge-ch">CHAPTER 03 // SA 450 & SA 705 OPINION</span>
+        <h2>Dilema Pelaporan: Opini Bersih vs Tidak Wajar</h2>
+        <p class="theory-text">
+          Standar Audit (SA 700 / SA 705) mewajibkan auditor mengevaluasi apakah salah saji yang tidak dikoreksi
+          bersifat <strong>material dan pervasif</strong>. Pada PT MND, akumulasi salah saji bruto mencapai 
+          <strong>Rp870 Juta</strong>, menyerap <strong>41,4% Laba Sebelum Pajak</strong> dan melampaui batas PM hingga 5,9 kali lipat.
+        </p>
+
+        <div class="flap-card" onclick="this.classList.toggle('revealed')">
+          <div class="flap-header">
+            <span>[ ? ] APAKAH BISA DIBERIKAN OPINI WAJAR DENGAN PENGECUALIAN?</span>
+            <span>FLAP 03</span>
+          </div>
+          <div class="flap-content">
+            <strong>Analisis SA 705:</strong> Opini Wajar Dengan Pengecualian (Qualified) TIDAK LAYAK karena distorsi tidak terbatas pada satu pos tertentu secara terisolasi; 
+            penjualan dan piutang fiktif mengubah struktur solvabilitas serta laba bersih secara fundamental (pervasif).
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div style="color: var(--green); font-weight: bold; margin-bottom: 4px;">PERSYARATAN UNMODIFIED OPINION:</div>
+          Manajemen wajib menyetujui seluruh AJE-01 s.d AJE-06 sehingga salah saji bersih turun menjadi Rp 0 (&le; SUM).
+        </div>
+      `,
+      rightHTML: `
+        <!-- Live HUD Telemetry Monitor -->
+        <div class="hud-grid">
+          <div class="hud-cell">
+            <div class="lbl">Piutang Berjalan</div>
+            <div class="num" id="hud-ar" style="color: var(--cyan);">--</div>
+          </div>
+          <div class="hud-cell">
+            <div class="lbl">Salah Saji Bersih</div>
+            <div class="num" id="hud-mis" style="color: var(--red);">--</div>
+          </div>
+          <div class="hud-cell">
+            <div class="lbl">Rasio / Ambang TE</div>
+            <div class="num" id="hud-te-ratio">--</div>
+          </div>
+        </div>
+
+        <div style="background:#141a23; border:1px solid var(--card-border); padding:16px; border-radius:8px; display:flex; flex-direction:column; gap:10px;">
+          <div style="font-family: var(--mono); font-size:11px; color:var(--text-muted);">
+            SIMULASI KEPUTUSAN AUDITOR INDEPENDEN (SA 700 / 705)
+          </div>
+          <div class="verdict-banner adverse" id="opinion-banner">
+            <span id="opinion-title">OPINI: TIDAK WAJAR (ADVERSE)</span>
+            <span id="opinion-ratio">587% PM</span>
+          </div>
+          <p id="opinion-rationale" style="font-size:12px; line-height:1.5; color:#adbac7;">
+            Evaluasi dampak: Total salah saji yang belum dikoreksi melampaui batas materialitas secara pervasif.
+          </p>
+        </div>
+
+        <button class="pager-btn" style="background:var(--cyan); color:#040d21; font-weight:bold; width:100%; padding:10px;" onclick="postAllAJEs()">
+          ⚡ SETUJUI SELURUH JURNAL PENYESUAIAN (POST ALL AJEs)
+        </button>
+      `
+    }
+  };
+
+  function renderChapter() {
+    const ch = CHAPTERS[AUDIT_STATE.currentChapter];
+    document.getElementById("page-left-content").innerHTML = ch.leftHTML;
+    document.getElementById("page-right-content").innerHTML = ch.rightHTML;
+    document.getElementById("page-indicator").innerText = `BAB ${AUDIT_STATE.currentChapter} DARI 3`;
+
+    // Update Nav Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
+      btn.classList.toggle("active", idx + 1 === AUDIT_STATE.currentChapter);
+    });
+
+    // Pager Disabled State
+    document.getElementById("prev-btn").disabled = (AUDIT_STATE.currentChapter === 1);
+    document.getElementById("next-btn").disabled = (AUDIT_STATE.currentChapter === 3);
+
+    if (AUDIT_STATE.currentChapter === 2) {
+      renderSwitchboard();
+    }
+    updateTelemetry();
+  }
+
+  function renderSwitchboard() {
+    const container = document.getElementById("aje-switch-list");
+    if (!container) return;
+    container.innerHTML = "";
+
+    for (let i = 1; i <= 5; i++) {
+      const aje = AUDIT_STATE.ajes[i];
+      const row = document.createElement("div");
+      row.className = `aje-row ${aje.posted ? 'active' : 'unposted'}`;
+      row.onclick = () => toggleAJE(i);
+
+      row.innerHTML = `
+        <input type="checkbox" class="aje-toggle-chk" ${aje.posted ? 'checked' : ''} onclick="event.stopPropagation(); toggleAJE(${i})">
+        <div class="aje-meta">
+          <div class="name">${aje.code}: ${aje.name}</div>
+          <div class="scope">${aje.desc}</div>
+        </div>
+        <div class="aje-val" style="color: ${aje.val > 0 ? 'var(--red)' : 'var(--green)'}">
+          ${aje.val > 0 ? '' : '+'}${formatIDR(aje.val)}
+        </div>
+      `;
+      container.appendChild(row);
+    }
+  }
+
+  function toggleAJE(id) {
+    AUDIT_STATE.ajes[id].posted = !AUDIT_STATE.ajes[id].posted;
+    if (AUDIT_STATE.currentChapter === 2) renderSwitchboard();
+    updateTelemetry();
+  }
+
+  function postAllAJEs() {
+    for (let id in AUDIT_STATE.ajes) {
+      AUDIT_STATE.ajes[id].posted = true;
+    }
+    if (AUDIT_STATE.currentChapter === 2) renderSwitchboard();
+    updateTelemetry();
+  }
+
+  function updateTelemetry() {
+    let uncorrected = 0;
+    let arAdjustment = 0;
+
+    for (let i = 1; i <= 5; i++) {
+      if (!AUDIT_STATE.ajes[i].posted) {
+        uncorrected += AUDIT_STATE.ajes[i].val;
+      } else {
+        arAdjustment += AUDIT_STATE.ajes[i].val;
+      }
+    }
+
+    const currentAR = AUDIT_STATE.initialAR - arAdjustment;
+    const pctOfPM = Math.round((uncorrected / AUDIT_STATE.pm) * 100);
+    const teRatio = (uncorrected / AUDIT_STATE.te).toFixed(1);
+
+    // Update Elements jika berada di Chapter 3
+    const elAR = document.getElementById("hud-ar");
+    const elMis = document.getElementById("hud-mis");
+    const elRatio = document.getElementById("hud-te-ratio");
+    const elBanner = document.getElementById("opinion-banner");
+    const elTitle = document.getElementById("opinion-title");
+    const elBannerRatio = document.getElementById("opinion-ratio");
+    const elRationale = document.getElementById("opinion-rationale");
+
+    if (elAR) elAR.innerText = formatIDR(currentAR);
+    if (elMis) elMis.innerText = formatIDR(uncorrected);
+    if (elRatio) elRatio.innerText = teRatio + "x TE";
+
+    if (elBanner) {
+      if (uncorrected <= AUDIT_STATE.sum) {
+        elBanner.className = "verdict-banner clean";
+        elTitle.innerText = "OPINI: WAJAR TANPA PENGECUALIAN (UNMODIFIED)";
+        elBannerRatio.innerText = "0% MATERIALITY";
+        elRationale.innerText = "Seluruh usulan penyesuaian (AJE-01 s.d AJE-06) telah dibukukan oleh PT MND. Saldo akun disajikan secara wajar dalam semua hal yang material sesuai SAK/PSAK.";
+      } else {
+        elBanner.className = "verdict-banner adverse";
+        elTitle.innerText = "OPINI: TIDAK WAJAR (ADVERSE)";
+        elBannerRatio.innerText = pctOfPM + "% OF PM";
+        elRationale.innerText = `Salah saji bersih yang belum dikoreksi (${formatIDR(uncorrected)}) melampaui batas materialitas pelaksanaan (${formatIDR(AUDIT_STATE.te)}) secara masif dan pervasif.`;
+      }
+    }
+  }
+
+  function nextChapter() {
+    if (AUDIT_STATE.currentChapter < 3) {
+      AUDIT_STATE.currentChapter++;
+      renderChapter();
+    }
+  }
+
+  function prevChapter() {
+    if (AUDIT_STATE.currentChapter > 1) {
+      AUDIT_STATE.currentChapter--;
+      renderChapter();
+    }
+  }
+
+  function goToChapter(num) {
+    AUDIT_STATE.currentChapter = num;
+    renderChapter();
+  }
+
+  // Initial Boot
+  renderChapter();
+</script>
+
+</body>
+</html>
