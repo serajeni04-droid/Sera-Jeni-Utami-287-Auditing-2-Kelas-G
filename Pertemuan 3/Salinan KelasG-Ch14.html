@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Audit Siklus Penjualan - PT Multi Niaga Distribusi</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent-cyan: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-red: #f85149;
+      --accent-orange: #d29922;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Engineering Card Frame per skill_anatomy */
+    .card-frame {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .card-header .figure-id { color: var(--accent-cyan); font-weight: bold; }
+    .card-header .rig-spec { color: var(--text-muted); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Isometric Visualizer Stage */
+    .viewport-box {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    svg.rig-canvas {
+      width: 100%;
+      height: 380px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+    }
+
+    /* Telemetry & Readouts */
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .telemetry-cell {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .telemetry-cell .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .telemetry-cell .val { font-size: 18px; font-weight: bold; margin-top: 4px; }
+
+    /* Control Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .aje-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .aje-card {
+      background: #1c2128;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .aje-card:hover { border-color: var(--accent-cyan); }
+    .aje-card.applied {
+      border-left: 4px solid var(--accent-green);
+      background: rgba(63, 185, 80, 0.08);
+    }
+    .aje-card.unapplied {
+      border-left: 4px solid var(--accent-red);
+      background: rgba(248, 81, 73, 0.08);
+    }
+
+    .aje-info { display: flex; flex-direction: column; gap: 2px; }
+    .aje-title { font-size: 13px; font-weight: 600; }
+    .aje-desc { font-size: 11px; color: var(--text-muted); }
+    .aje-amount { font-family: var(--font-mono); font-size: 12px; font-weight: bold; }
+
+    .switch-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #21262d;
+      color: var(--text-main);
+    }
+
+    /* Materiality Gauge & Opinion Box */
+    .opinion-card {
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opinion-card.adverse {
+      background: rgba(248, 81, 73, 0.12);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .opinion-card.clean {
+      background: rgba(63, 185, 80, 0.12);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .gauge-container {
+      width: 100%;
+      background: #21262d;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .gauge-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card-frame">
+    <!-- Header Standar Engineering Plate -->
+    <div class="card-header">
+      <span class="figure-id">FIG 01. ISO-AUDIT-MND</span>
+      <span class="rig-spec">THE SALES & COLLECTION VERIFICATION RIG // FY2023 AUDIT</span>
+    </div>
+
+    <div class="main-grid">
+      <!-- Kolom 1: Isometric Engine Visualizer (Skill Anatomy) -->
+      <div class="viewport-box">
+        <svg class="rig-canvas" viewBox="0 0 600 380" xmlns="[suspicious link removed]">
+          <defs>
+            <linearGradient id="metal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#484f58"/>
+              <stop offset="50%" stop-color="#21262d"/>
+              <stop offset="100%" stop-color="#161b22"/>
+            </linearGradient>
+            <linearGradient id="brass-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d29922"/>
+              <stop offset="100%" stop-color="#9e6a03"/>
+            </linearGradient>
+            <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="glow"/>
+              <feMerge>
+                <feMergeNode in="glow"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- 1. BASEPLATE & FEET (Low Tone) -->
+          <ellipse cx="140" cy="340" rx="30" ry="12" fill="#0d1117" stroke="#30363d"/>
+          <ellipse cx="460" cy="340" rx="30" ry="12" fill="#0d1117" stroke="#30363d"/>
+          <path d="M 60 270 L 300 160 L 540 270 L 300 360 Z" fill="url(#metal-grad)" stroke="#30363d" stroke-width="2"/>
+          <path d="M 60 270 L 60 290 L 300 380 L 540 290 L 540 270 L 300 360 Z" fill="#161b22" stroke="#30363d"/>
+
+          <!-- Perimeter Rule & Oil Grooves -->
+          <path d="M 85 270 L 300 178 L 515 270" fill="none" stroke="#30363d" stroke-dasharray="4,4"/>
+
+          <!-- 2. UPRIGHT GUIDE RAILS & CARRIAGE -->
+          <line x1="180" y1="215" x2="180" y2="90" stroke="#8b949e" stroke-width="6" stroke-linecap="round"/>
+          <line x1="420" y1="215" x2="420" y2="90" stroke="#8b949e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 180 110 L 420 110" stroke="#c9d1d9" stroke-width="4"/>
+
+          <!-- 3. THREE-WAY MATCH MECHANICAL GATES -->
+          <!-- Gate 1: PO Validation -->
+          <g id="gate-po" transform="translate(230, 95)">
+            <rect x="0" y="0" width="26" height="30" rx="2" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+            <circle cx="13" cy="15" r="4" fill="#3fb950"/>
+            <text x="13" y="42" font-size="8" fill="#8b949e" font-family="monospace" text-anchor="middle">PO</text>
+          </g>
+
+          <!-- Gate 2: Surat Jalan (DO) Interlock -->
+          <g id="gate-sj" transform="translate(287, 95)">
+            <rect x="0" y="0" width="26" height="30" rx="2" fill="#21262d" stroke="#f85149" stroke-width="1.5" id="sj-border"/>
+            <circle cx="13" cy="15" r="4" fill="#f85149" id="sj-light"/>
+            <text x="13" y="42" font-size="8" fill="#8b949e" font-family="monospace" text-anchor="middle">SJ/DO</text>
+          </g>
+
+          <!-- Gate 3: Invoice Matching -->
+          <g id="gate-inv" transform="translate(344, 95)">
+            <rect x="0" y="0" width="26" height="30" rx="2" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+            <circle cx="13" cy="15" r="4" fill="#3fb950"/>
+            <text x="13" y="42" font-size="8" fill="#8b949e" font-family="monospace" text-anchor="middle">INV</text>
+          </g>
+
+          <!-- 4. CORE REACTOR: DUAL EFFLUENT CYLINDER -->
+          <!-- Glass Cylinder -->
+          <rect x="260" y="155" width="80" height="110" rx="4" fill="rgba(88, 166, 255, 0.05)" stroke="#58a6ff" stroke-width="1.5"/>
+          <ellipse cx="300" cy="155" rx="40" ry="10" fill="#21262d" stroke="#58a6ff"/>
+          <ellipse cx="300" cy="265" rx="40" ry="10" fill="#161b22" stroke="#58a6ff"/>
+
+          <!-- Liquid / Chamber Float Indicators -->
+          <rect id="ar-fluid" x="265" y="195" width="70" height="65" fill="rgba(63, 185, 80, 0.25)"/>
+
+          <!-- 5. EJECTION DISCHARGE MANIFOLDS -->
+          <!-- Port A: Sah/Audited (Green) -->
+          <path d="M 260 240 L 150 280" fill="none" stroke="#3fb950" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="150" cy="280" r="8" fill="#21262d" stroke="#3fb950" stroke-width="2"/>
+          <text x="150" y="304" font-size="9" fill="#3fb950" font-family="monospace" text-anchor="middle">PORT A (AUDITED)</text>
+
+          <!-- Port B: Ejeksi Salah Saji / AJE Drain (Red) -->
+          <path d="M 340 240 L 450 280" fill="none" stroke="#f85149" stroke-width="4" stroke-linecap="round" id="waste-pipe"/>
+          <circle cx="450" cy="280" r="8" fill="#21262d" stroke="#f85149" stroke-width="2" id="waste-valve"/>
+          <text x="450" y="304" font-size="9" fill="#f85149" font-family="monospace" text-anchor="middle">PORT B (AJE DRAIN)</text>
+
+          <!-- Knurled Tolerance Dial -->
+          <g transform="translate(300, 315)">
+            <circle cx="0" cy="0" r="22" fill="url(#brass-grad)" stroke="#30363d" stroke-width="2"/>
+            <line x1="0" y1="0" x2="0" y2="-16" stroke="#ffffff" stroke-width="2" id="dial-pointer"/>
+            <circle cx="0" cy="0" r="4" fill="#161b22"/>
+            <text x="0" y="32" font-size="8" fill="#8b949e" font-family="monospace" text-anchor="middle">TE GAUGE (SA 320)</text>
+          </g>
+        </svg>
+
+        <div style="width: 100%; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 4px;">
+          <span>[STATUS: THREE-WAY MATCH BREACH]</span>
+          <span>CALIBRATED: 1.0% OF ASSETS</span>
+        </div>
+      </div>
+
+      <!-- Kolom 2: Control Console & AJE Switches -->
+      <div class="controls-panel">
+        <div class="panel-title">⚙ Usulan Jurnal Penyesuaian (AJE Toggles)</div>
+        
+        <div class="aje-toggle-list">
+          <div class="aje-card unapplied" id="card-aje1" onclick="toggleAJE(1)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-01: Pisah Batas (Cutoff)</span>
+              <span class="aje-desc">Faktur INV-1189 kirim 03/01/24 (SJ-4405)</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">Rp 280.000.000</div>
+              <button class="switch-btn" id="btn-aje1">POST AJE</button>
+            </div>
+          </div>
+
+          <div class="aje-card unapplied" id="card-aje2" onclick="toggleAJE(2)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-02: Fiktif / SA 240 Fraud</span>
+              <span class="aje-desc">INV-1190 Global Medika tanpa PO & SJ</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">Rp 450.000.000</div>
+              <button class="switch-btn" id="btn-aje2">POST AJE</button>
+            </div>
+          </div>
+
+          <div class="aje-card unapplied" id="card-aje3" onclick="toggleAJE(3)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-03: Keakuratan Tarif</span>
+              <span class="aje-desc">Selisih harga master INV-1191 Bio Prima</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">Rp 10.000.000</div>
+              <button class="switch-btn" id="btn-aje3">POST AJE</button>
+            </div>
+          </div>
+
+          <div class="aje-card unapplied" id="card-aje4" onclick="toggleAJE(4)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-04: Duplikasi Faktur</span>
+              <span class="aje-desc">Faktur ganda INV-1192 RSUD Bhakti Dharma</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">Rp 195.000.000</div>
+              <button class="switch-btn" id="btn-aje4">POST AJE</button>
+            </div>
+          </div>
+
+          <div class="aje-card unapplied" id="card-aje5" onclick="toggleAJE(5)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-05: Kelengkapan Unbilled</span>
+              <span class="aje-desc">Akrual SJ-4395 Klinik Sejahtera</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">-Rp 65.000.000</div>
+              <button class="switch-btn" id="btn-aje5">POST AJE</button>
+            </div>
+          </div>
+
+          <div class="aje-card unapplied" id="card-aje6" onclick="toggleAJE(6)">
+            <div class="aje-info">
+              <span class="aje-title">AJE-06: Cadangan Kerugian PSAK 71</span>
+              <span class="aje-desc">Koreksi 5% CKPN atas penurunan piutang neto</span>
+            </div>
+            <div style="text-align: right;">
+              <div class="aje-amount">-Rp 43.500.000</div>
+              <button class="switch-btn" id="btn-aje6">POST AJE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Materiality Meter & Audit Opinion Synthesis -->
+        <div class="panel-title" style="margin-top: 4px;">📊 Evaluasi Batas Materialitas (SA 320 / SA 450)</div>
+        <div class="gauge-container">
+          <div class="gauge-bar" id="gauge-bar"></div>
+        </div>
+
+        <div class="opinion-card adverse" id="opinion-box">
+          <div style="display:flex; justify-content:space-between; font-weight:bold;">
+            <span id="opinion-title">OPINI AUDITOR: TIDAK WAJAR (ADVERSE)</span>
+            <span id="misstatement-pct">587% OF PM</span>
+          </div>
+          <div style="font-size: 11px; opacity: 0.9;" id="opinion-desc">
+            Salah saji belum terkoreksi melampaui batas materialitas pelaksanaan (Rp 103,18 Jt) secara pervasif.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Readout Grid -->
+    <div class="telemetry-row">
+      <div class="telemetry-cell">
+        <div class="label">Piutang Usaha (AR) Berjalan</div>
+        <div class="val" id="val-ar" style="color: var(--accent-cyan);">Rp 3.140.000.000</div>
+      </div>
+      <div class="telemetry-cell">
+        <div class="label">Total Salah Saji Bersih (Net Error)</div>
+        <div class="val" id="val-error" style="color: var(--accent-red);">Rp 870.000.000</div>
+      </div>
+      <div class="telemetry-cell">
+        <div class="label">Batas Materialitas Pelaksanaan (TE)</div>
+        <div class="val" style="color: var(--accent-orange);">Rp 103.180.000</div>
+      </div>
+    </div>
+
+    <!-- Engineering Frame Footer -->
+    <div class="card-footer">
+      <span>INTERACTION: CLICK AJE ROWS TO SIMULATE MANAGEMENT ACCEPTANCE & RIG RE-CALIBRATION</span>
+      <span>SPAP SA 320 / 450 / 705 COMPLIANT</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Domain Model Data (Kertas Kerja Audit PT MND)
+  const AUDIT_DATA = {
+    initialAR: 3140000000,
+    pm: 147400000,      // Planning Materiality
+    te: 103180000,      // Performance Materiality (Tolerable Error)
+    sum: 5159000,       // Summary of Unadjusted Misstatements
+    ajes: {
+      1: { name: "AJE-01 Cutoff", val: 280000000, applied: false },
+      2: { name: "AJE-02 Fiktif", val: 450000000, applied: false },
+      3: { name: "AJE-03 Akurasi", val: 10000000, applied: false },
+      4: { name: "AJE-04 Duplikasi", val: 195000000, applied: false },
+      5: { name: "AJE-05 Unbilled", val: -65000000, applied: false },
+      6: { name: "AJE-06 CKPN", val: 0, applied: false } // Menyesuaikan dampak neraca
+    }
+  };
+
+  function formatIDR(val) {
+    return "Rp " + val.toLocaleString("id-ID");
+  }
+
+  function toggleAJE(id) {
+    AUDIT_DATA.ajes[id].applied = !AUDIT_DATA.ajes[id].applied;
+    const card = document.getElementById(`card-aje${id}`);
+    const btn = document.getElementById(`btn-aje${id}`);
+
+    if (AUDIT_DATA.ajes[id].applied) {
+      card.className = "aje-card applied";
+      btn.innerText = "REVERT";
+    } else {
+      card.className = "aje-card unapplied";
+      btn.innerText = "POST AJE";
+    }
+    recalculateRig();
+  }
+
+  function recalculateRig() {
+    let uncorrectedMisstatement = 0;
+    let arAdjustment = 0;
+
+    for (let i = 1; i <= 5; i++) {
+      if (!AUDIT_DATA.ajes[i].applied) {
+        uncorrectedMisstatement += AUDIT_DATA.ajes[i].val;
+      } else {
+        arAdjustment += AUDIT_DATA.ajes[i].val;
+      }
+    }
+
+    const currentAR = AUDIT_DATA.initialAR - arAdjustment;
+    
+    // Update Telemetry
+    document.getElementById("val-ar").innerText = formatIDR(currentAR);
+    document.getElementById("val-error").innerText = formatIDR(uncorrectedMisstatement);
+
+    // Materiality Gauge Calculations
+    const gaugeBar = document.getElementById("gauge-bar");
+    const opinionBox = document.getElementById("opinion-box");
+    const opinionTitle = document.getElementById("opinion-title");
+    const opinionDesc = document.getElementById("opinion-desc");
+    const misstatementPct = document.getElementById("misstatement-pct");
+    const dialPointer = document.getElementById("dial-pointer");
+
+    const pctOfTE = (uncorrectedMisstatement / AUDIT_DATA.te) * 100;
+    const pctOfPM = (uncorrectedMisstatement / AUDIT_DATA.pm) * 100;
+    misstatementPct.innerText = Math.round(pctOfPM) + "% OF PM";
+
+    // Update SVG Mechanics
+    const dialAngle = Math.min(135, Math.max(-135, (pctOfTE - 100) * 0.4));
+    dialPointer.setAttribute("transform", `rotate(${dialAngle}, 0, 0)`);
+
+    const sjLight = document.getElementById("sj-light");
+    const sjBorder = document.getElementById("sj-border");
+    if (AUDIT_DATA.ajes[2].applied) {
+      sjLight.setAttribute("fill", "#3fb950");
+      sjBorder.setAttribute("stroke", "#3fb950");
+    } else {
+      sjLight.setAttribute("fill", "#f85149");
+      sjBorder.setAttribute("stroke", "#f85149");
+    }
+
+    // Opinion Formulation Logic (SA 700 vs SA 705)
+    if (uncorrectedMisstatement <= AUDIT_DATA.sum) {
+      // Clean
+      gaugeBar.style.width = "5%";
+      gaugeBar.style.backgroundColor = "var(--accent-green)";
+      opinionBox.className = "opinion-card clean";
+      opinionTitle.innerText = "OPINI AUDITOR: WAJAR TANPA PENGECUALIAN (UNMODIFIED)";
+      opinionDesc.innerText = "Seluruh salah saji material telah dikoreksi manajemen. Saldo akun disajikan secara wajar sesuai SAK.";
+    } else if (uncorrectedMisstatement <= AUDIT_DATA.te) {
+      // Qualified Scope
+      gaugeBar.style.width = "40%";
+      gaugeBar.style.backgroundColor = "var(--accent-orange)";
+      opinionBox.className = "opinion-card adverse";
+      opinionBox.style.borderColor = "var(--accent-orange)";
+      opinionBox.style.color = "var(--accent-orange)";
+      opinionBox.style.backgroundColor = "rgba(210, 153, 34, 0.12)";
+      opinionTitle.innerText = "OPINI AUDITOR: WAJAR DENGAN PENGECUALIAN (QUALIFIED)";
+      opinionDesc.innerText = "Salah saji tersisa berada di bawah materialitas pelaksanaan, namun memerlukan pengungkapan khusus.";
+    } else {
+      // Adverse
+      gaugeBar.style.width = "100%";
+      gaugeBar.style.backgroundColor = "var(--accent-red)";
+      opinionBox.className = "opinion-card adverse";
+      opinionTitle.innerText = "OPINI AUDITOR: TIDAK WAJAR (ADVERSE)";
+      opinionDesc.innerText = `Salah saji belum dikoreksi (${formatIDR(uncorrectedMisstatement)}) melampaui batas materialitas secara pervasif (SA 705).`;
+    }
+  }
+
+  // Initial Calculation Run
+  recalculateRig();
+</script>
+
+</body>
+</html>
